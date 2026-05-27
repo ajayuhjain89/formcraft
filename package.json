@@ -14,10 +14,10 @@
     "test": "turbo run test"
   },
   "devDependencies": {
-    "prettier": "^3.7.4",
-    "turbo": "^2.7.2",
-    "typescript": "5.9.2",
-    "vitest": "^2.1.8"
+    "prettier": "^3.8.3",
+    "turbo": "^2.9.15",
+    "typescript": "6.0.3",
+    "vitest": "^4.1.7"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {
