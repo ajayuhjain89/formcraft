@@ -12,9 +12,21 @@ const geistMono = localFont({
   variable: "--font-geist-mono",
 });
 
+// Distinctive editorial display face (self-hosted, no build-time fetch) for
+// hero / form titles / large numerals.
+const instrumentSerif = localFont({
+  src: [
+    { path: "./fonts/InstrumentSerif-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Streamyst",
-  description: "Media Forwarding",
+  title: "Formcraft · The thoughtful form studio",
+  description:
+    "Formcraft is a form studio for designing conversational forms, sharing them anywhere, and understanding every answer.",
 };
 
 export default function RootLayout({
@@ -23,8 +35,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} antialiased`}
+      >
         <GlobalProviders>{children}</GlobalProviders>
       </body>
     </html>

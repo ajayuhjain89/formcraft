@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "prod"]).default("development"),
-  LOGGER_LEVEL: z.enum(["error", "debug", "info"]).optional(),
+  LOGGER_LEVEL: z.enum(["error", "warn", "info", "debug", "trace"]).optional(),
 });
 
 function createEnv(env: NodeJS.ProcessEnv) {

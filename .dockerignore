@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+.DS_Store
+apps/web/.next
+README.md

@@ -1,10 +1,13 @@
-import { db } from "@repo/database";
-import { usersTable } from "@repo/database/schema";
 import { env } from "../env";
-import { googleOAuth2Client } from "../clients/google-oauth";
 import { GetAuthenticationMethodOutputSchema } from "./model";
 
 class UserService {
+  /**
+   * Advertise which third-party auth providers are configured. The actual
+   * sign-in flow is initiated separately via `auth.startGoogleSignIn` so a
+   * CSRF `state` nonce can be issued — this method intentionally does NOT
+   * return an authorization URL.
+   */
   public async getAuthenticationMethods(): Promise<
     ReadonlyArray<GetAuthenticationMethodOutputSchema>
   > {
@@ -13,12 +16,10 @@ class UserService {
     const isGoogleConfigured = !!(env.GOOGLE_OAUTH_CLIENT_ID && env.GOOGLE_OAUTH_CLIENT_SECRET);
 
     if (isGoogleConfigured) {
-      const url = googleOAuth2Client.generateAuthUrl();
       supportedAuthenticationProviders.push({
         provider: "GOOGLE_OAUTH",
         displayName: "Google",
-        displayText: "Signin with Google",
-        authUrl: url,
+        displayText: "Sign in with Google",
       });
     }
 

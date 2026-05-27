@@ -8,11 +8,22 @@ import { Toaster } from "~/components/ui/sonner";
 import { trpc } from "~/trpc/client";
 import { createTRPCHttpBatchClientClient } from "~/trpc/create-client";
 
+/**
+ * Default query cache policy. Previous setup was
+ * `refetchOnMount: true + staleTime: Infinity` — that combo forced every
+ * page mount to refetch (doubling SSR + client work) while never
+ * refreshing on focus/interval. The new defaults trust SSR's data for
+ * 30s, don't refetch on mount, and refresh on window focus so a user
+ * coming back to a stale tab sees fresh numbers. Mutations are still
+ * expected to call `utils.X.invalidate()` on success to bust their queries
+ * immediately when the server has new data.
+ */
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnMount: true,
-      staleTime: Infinity,
+      refetchOnMount: false,
+      refetchOnWindowFocus: true,
+      staleTime: 30_000,
     },
   },
 });
@@ -27,13 +38,17 @@ export const GlobalProviders: React.FC<{ children: React.ReactNode }> = ({ child
     <QueryClientProvider client={queryClient}>
       <NextThemesProvider
         attribute="class"
-        defaultTheme="light"
+        // Match the OS on first paint so users on system-dark don't see a
+        // light-mode flash before next-themes resolves. The previous
+        // `defaultTheme: "light"` made every fresh visit briefly bright
+        // before flipping.
+        defaultTheme="system"
         enableSystem
         disableTransitionOnChange
       >
         <trpc.Provider queryClient={queryClient} client={trpcClient}>
           {children}
-          <Toaster />
+          <Toaster position="bottom-right" />
         </trpc.Provider>
       </NextThemesProvider>
     </QueryClientProvider>

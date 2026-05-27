@@ -1,135 +1,178 @@
-# Turborepo starter
+# Formcraft
 
-This Turborepo starter is maintained by the Turborepo core team.
+> A production-style **form studio** - design conversational forms, share them anywhere, and understand every answer. Built on a type-safe Turborepo (tRPC + Zod + Drizzle) with auto-generated Scalar API docs.
 
-## Using this example
+Formcraft is a thoughtful place to build forms worth filling out: a calm, keyboard-first builder, a focused respondent experience, themes, conditional logic, and analytics that actually explain what happened. Respondents never need an account.
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
-```
+## ✨ Features
 
-## What's inside?
+**Form building**
 
-This Turborepo includes the following packages/apps:
+- Dynamic builder with **10 field types**: short text, long text, email, number, single select, multi select, checkbox, rating, date, dropdown
+- Per-field configuration: required/optional, min/max, length, regex, options, rating scale, date ranges
+- **Dynamic Zod validation** generated from each form's definition — the _same_ validator runs on the client (instant feedback) and the server (enforcement)
+- **Conditional logic** (show/hide questions based on answers)
+- **Multi-page** forms with progress bar
+- **Autosave** drafts as you build
+- **7 themes** (clean, midnight, anime, gaming, startup, cinema, tech)
 
-### Apps and Packages
+**Sharing & responses**
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- Visibility modes — **PUBLIC** (listed in Explore), **UNLISTED** (link only), **UNPUBLISHED** (closed)
+- **Password-protected** forms, **custom slugs**, **QR codes**, and embed snippets
+- Public submissions with **no login required**, smooth UX, and confirmation states
+- **Spam protection**: honeypot, minimum fill-time, per-IP rate limiting, response caps
+- Response management + **CSV export**
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+**Insights**
 
-### Utilities
+- Analytics dashboard: views, starts, submissions, **completion funnel**, average time
+- 30-day activity time-series and **per-question breakdown** charts (Recharts)
+- **Admin** dashboard (role-gated): users, all forms, platform stats
 
-This Turborepo has some additional tools already setup for you:
+**Platform**
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+- Email/password auth with **secure HTTP-only cookie sessions** (scrypt) + optional **Google OAuth**
+- Backend-enforced ownership & visibility checks everywhere
+- **Scalar API docs** auto-generated from the tRPC routers
 
-### Build
+---
 
-To build all apps and packages, run the following command:
+## 🧱 Tech stack
 
-```
-cd my-turborepo
+| Layer         | Tech                                                                 |
+| ------------- | -------------------------------------------------------------------- |
+| Monorepo      | Turborepo + pnpm workspaces                                          |
+| Backend       | Express 5 + tRPC 11, `trpc-to-openapi`, Scalar API reference         |
+| Frontend      | Next.js 16 (App Router) + React 19, Tailwind v4, shadcn/ui, Recharts |
+| Data          | Drizzle ORM + PostgreSQL                                             |
+| Validation    | Zod (shared isomorphic `@repo/forms` package)                        |
+| Data fetching | TanStack Query + tRPC React                                          |
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
+### Monorepo layout
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+apps/
+  api/          Express + tRPC server, Scalar docs, OpenAPI/REST surface
+  web/          Next.js app (marketing, auth, dashboard, builder, public renderer)
+packages/
+  forms/        Isomorphic domain core: field types, dynamic Zod builder, conditional logic, themes
+  database/     Drizzle schema, migrations, seed
+  trpc/         tRPC context, procedures (public/protected/admin/rate-limited), routers
+  services/     Business logic: auth, session, form, response, analytics, admin, rate-limit
+  logger/       Winston logger
+  eslint-config/, typescript-config/   Shared configs
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+**Why a shared `@repo/forms` package?** Form validation must be identical on the client and the server. `@repo/forms` (depends only on Zod) holds the field-type definitions and a `buildFormZod()` function used by both the React renderer and the server submission handler — one source of truth, zero drift.
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+---
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+## 🚀 Quick start
 
-### Remote Caching
+**Prerequisites:** Node ≥ 18, pnpm 9, Docker (for Postgres).
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+```bash
+# 1. Install dependencies
+pnpm install
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+# 2. Create the root .env and symlink it into every workspace
+./setup.sh                 # copies .env.example -> .env and links it
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+# 3. Start Postgres
+docker compose up -d
 
-```
-cd my-turborepo
+# 4. Apply the schema and seed demo data
+pnpm db:migrate
+pnpm db:seed
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+# 5. Run everything (API on :8000, web on :3000)
+pnpm dev
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+Open **http://localhost:3000**.
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### Demo credentials
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
+| Role    | Email                 | Password    |
+| ------- | --------------------- | ----------- |
+| Creator | `demo@formcraft.dev`  | `demo1234`  |
+| Admin   | `admin@formcraft.dev` | `admin1234` |
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
+The seed creates 5 themed templates, several public forms, and ~30 days of realistic responses & analytics.
 
-## Useful Links
+### API documentation
 
-Learn more about the power of Turborepo:
+With the API running, the auto-generated **Scalar** reference is at:
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+- Docs: **http://localhost:8000/docs**
+- OpenAPI JSON: **http://localhost:8000/openapi.json**
+- tRPC endpoint: **http://localhost:8000/trpc**
+
+---
+
+## 📜 Scripts
+
+| Command            | Description                                      |
+| ------------------ | ------------------------------------------------ |
+| `pnpm dev`         | Run web + API in watch mode                      |
+| `pnpm build`       | Build all apps/packages                          |
+| `pnpm check-types` | Type-check the entire workspace                  |
+| `pnpm lint`        | Lint                                             |
+| `pnpm db:generate` | Generate a Drizzle migration from schema changes |
+| `pnpm db:migrate`  | Apply migrations                                 |
+| `pnpm db:seed`     | Seed demo data (idempotent)                      |
+
+---
+
+## 🔐 Environment variables
+
+A single root `.env` is symlinked into each workspace by `setup.sh`. See [`.env.example`](./.env.example).
+
+| Variable              | Used by  | Notes                                                       |
+| --------------------- | -------- | ----------------------------------------------------------- |
+| `DATABASE_URL`        | database | Postgres connection string                                  |
+| `NODE_ENV`            | api      | `development` or `prod`                                      |
+| `PORT`                | api      | API port (default 8000; Railway sets this)                  |
+| `BASE_URL`            | api      | Public base URL of the API                                  |
+| `APP_SECRET`          | services | HMAC secret for hashing IPs / sessions — set a strong value |
+| `API_URL`             | web      | Absolute API origin (server components + Next rewrites)     |
+| `NEXT_PUBLIC_API_URL` | web      | Leave **empty** so the browser uses the same-origin `/trpc` |
+| `NEXT_PUBLIC_APP_URL` | web      | Public site origin (share links / QR)                       |
+| `GOOGLE_OAUTH_*`      | services | Optional — enables Google sign-in when set                  |
+
+> **How auth works across origins:** the browser always talks to the web origin; Next.js **rewrites** proxy `/trpc` and `/api` to the API, so the session cookie stays **first-party** (no third-party-cookie issues). Server Components call the API directly and forward the incoming cookie.
+
+---
+
+## ☁️ Deployment (Vercel + Railway)
+
+This repo ships deploy-ready config. You run the actual deploy from your own accounts.
+
+### API + Postgres → Railway
+
+1. Create a Railway project and add a **PostgreSQL** plugin.
+2. New service → deploy from this repo. Railway reads [`railway.json`](./railway.json) and builds with `apps/api/Dockerfile` (build context = repo root).
+3. Set service variables: `DATABASE_URL` (from the Postgres plugin), `NODE_ENV=prod`, `BASE_URL=https://<your-api>.up.railway.app`, `APP_SECRET=$(openssl rand -base64 32)`. (`PORT` is provided by Railway.)
+4. On deploy, the container entrypoint runs migrations, then starts the API. Seed once with `pnpm db:seed` (locally, pointed at the Railway `DATABASE_URL`) if you want demo data.
+
+### Web → Vercel
+
+1. New Vercel project from this repo; set **Root Directory** to `apps/web` (Vercel auto-detects the pnpm workspace and Next.js).
+2. Environment variables:
+   - `API_URL=https://<your-api>.up.railway.app`
+   - `NEXT_PUBLIC_APP_URL=https://<your-web>.vercel.app`
+   - `NEXT_PUBLIC_API_URL=` (empty)
+3. Deploy. Next rewrites proxy API traffic to Railway, keeping cookies first-party.
+
+### Self-hosting
+
+`docker compose up -d` provides Postgres locally; the same `apps/api/Dockerfile` runs anywhere that supports Docker.
+
+---
+
+## 📝 License
+
+MIT — built as a portfolio-grade demonstration project.

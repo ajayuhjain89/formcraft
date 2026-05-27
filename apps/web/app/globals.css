@@ -4,6 +4,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+
+  --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinema: cubic-bezier(0.33, 0, 0.2, 1);
+  --shadow-soft: 0 1px 2px 0 oklch(0 0 0 / 0.05), 0 2px 8px -2px oklch(0 0 0 / 0.05);
+  --shadow-lift: 0 4px 12px -2px oklch(0 0 0 / 0.08), 0 12px 32px -10px oklch(0 0 0 / 0.1);
+  /* Layered depth for atmospheric, floating cards — neutral shadow only.
+     Color cast belongs to the canvas (--atmosphere), never to a card's drop. */
+  --shadow-ambient: 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 8px 24px -12px oklch(0 0 0 / 0.12),
+    0 24px 64px -32px oklch(0 0 0 / 0.18);
+  /* Ultra-soft implied edge for tonal panels (used instead of visible borders). */
+  --shadow-depth: 0 1px 2px -1px oklch(0 0 0 / 0.05), 0 10px 26px -16px oklch(0 0 0 / 0.09);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -25,8 +40,12 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-rule: var(--rule);
+  --color-panel: var(--panel);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -45,79 +64,191 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0.4rem;
+  /* Warm, muted, lived-in paper — fluorescent warmth, not bright white. Panels sit
+     a hair above the canvas; definition comes from hairline rules, not shadow. */
+  --background: oklch(0.964 0.008 83);
+  --foreground: oklch(0.24 0.012 62);
+  --card: oklch(0.986 0.006 85);
+  --card-foreground: oklch(0.24 0.012 62);
+  --popover: oklch(0.988 0.005 85);
+  --popover-foreground: oklch(0.24 0.012 62);
+  --primary: oklch(0.26 0.014 62);
+  --primary-foreground: oklch(0.97 0.006 85);
+  --secondary: oklch(0.94 0.008 83);
+  --secondary-foreground: oklch(0.26 0.014 62);
+  --muted: oklch(0.942 0.008 83);
+  --muted-foreground: oklch(0.505 0.012 66);
+  --accent: oklch(0.935 0.014 282);
+  --accent-foreground: oklch(0.3 0.03 274);
+  /* The single chromatic accent: a restrained, slightly lived-in indigo. */
+  --brand: oklch(0.53 0.16 274);
+  --brand-foreground: oklch(0.985 0.004 85);
+  --destructive: oklch(0.55 0.2 27);
+  /* Print hairline — the primary means of definition across the UI. */
+  --rule: oklch(0.918 0.007 84);
+  --panel: oklch(0.988 0.006 86);
+  --border: oklch(0.915 0.007 84);
+  --input: oklch(0.9 0.008 84);
+  --ring: oklch(0.53 0.16 274);
+  --chart-1: oklch(0.53 0.16 274);
+  --chart-2: oklch(0.62 0.11 200);
+  --chart-3: oklch(0.7 0.13 70);
+  --chart-4: oklch(0.6 0.17 330);
+  --chart-5: oklch(0.62 0.14 145);
+  /* The sidebar blends into the canvas (no boxy panel); a hairline divides it. */
+  --sidebar: oklch(0.964 0.008 83);
+  --sidebar-foreground: oklch(0.42 0.012 66);
+  --sidebar-primary: oklch(0.26 0.014 62);
+  --sidebar-primary-foreground: oklch(0.97 0.006 85);
+  --sidebar-accent: oklch(0.935 0.014 282);
+  --sidebar-accent-foreground: oklch(0.3 0.03 274);
+  --sidebar-border: oklch(0.888 0.01 82);
+  --sidebar-ring: oklch(0.53 0.16 274);
+  /* Soft directional light — a faint dawn over the warm paper base. */
+  --atmosphere: radial-gradient(
+      120% 80% at 50% -20%,
+      color-mix(in oklch, var(--brand) 7%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 60% at 100% 0%,
+      color-mix(in oklch, oklch(0.82 0.11 55) 9%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      80% 70% at 0% 100%,
+      color-mix(in oklch, oklch(0.72 0.09 205) 7%, transparent),
+      transparent 55%
+    );
+  /* Tiled film grain (fractal noise). Kept near-invisible by the layer opacity. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Tokyo at 1AM. Graphite-indigo ink — hue ~264 with very low chroma (≤0.022)
+     so the canvas reads as deep ink, not as a saturated blue. The warmth that
+     defines light mode does NOT belong here — it appears only as a single,
+     isolated tungsten accent in the atmosphere layer below. */
+  --background: oklch(0.168 0.018 264);
+  --foreground: oklch(0.94 0.008 250);
+  --card: oklch(0.208 0.020 264);
+  --card-foreground: oklch(0.94 0.008 250);
+  --popover: oklch(0.220 0.020 264);
+  --popover-foreground: oklch(0.94 0.008 250);
+  --primary: oklch(0.93 0.010 250);
+  --primary-foreground: oklch(0.18 0.020 264);
+  --secondary: oklch(0.255 0.022 264);
+  --secondary-foreground: oklch(0.94 0.008 250);
+  --muted: oklch(0.238 0.020 264);
+  --muted-foreground: oklch(0.68 0.014 250);
+  --accent: oklch(0.28 0.024 264);
+  --accent-foreground: oklch(0.94 0.010 250);
+  --brand: oklch(0.72 0.16 274);
+  --brand-foreground: oklch(0.98 0.004 85);
+  --destructive: oklch(0.70 0.19 22);
+  --rule: oklch(0.85 0.02 260 / 8%);
+  --panel: oklch(0.220 0.020 264);
+  --border: oklch(0.85 0.02 260 / 8%);
+  --input: oklch(0.85 0.02 260 / 14%);
+  --ring: oklch(0.72 0.16 274);
+  --chart-1: oklch(0.72 0.16 274);
+  --chart-2: oklch(0.74 0.13 220);
+  --chart-3: oklch(0.78 0.12 80);
+  --chart-4: oklch(0.70 0.17 330);
+  --chart-5: oklch(0.72 0.14 160);
+  /* The sidebar sits slightly deeper than the canvas — a recessed control
+     surface in a dark studio, not a panel laid on top. */
+  --sidebar: oklch(0.152 0.018 264);
+  --sidebar-foreground: oklch(0.78 0.012 250);
+  --sidebar-primary: oklch(0.72 0.16 274);
+  --sidebar-primary-foreground: oklch(0.98 0.004 85);
+  --sidebar-accent: oklch(0.27 0.024 264);
+  --sidebar-accent-foreground: oklch(0.94 0.010 250);
+  --sidebar-border: oklch(0.82 0.02 260 / 10%);
+  --sidebar-ring: oklch(0.72 0.16 274);
+  /* Cool, even atmosphere. A wide, faint indigo "monitor cast" overhead. */
+  --atmosphere: radial-gradient(
+      80% 55% at 50% -25%,
+      rgba(90, 100, 170, 0.15),
+      rgba(90, 100, 170, 0) 60%
+    ) !important;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--brand) 24%, transparent);
+  }
+  /* Replace, never remove, the focus ring. */
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* Layer 2 — editorial serif: hero / world titles / large numerals. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Layer 3 — graphic interruption: tiny mono signage labels, section markers,
+   captions and annotations. Quiet, technical, Japanese-signage cadence. */
+@utility kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+/* Slow, near-vertical drift for the Tokyo Rain texture. */
+@keyframes atmosphere-rain {
+  to {
+    background-position:
+      0 200px,
+      0 280px;
+  }
+}
+.atmosphere-rain {
+  animation: atmosphere-rain 11s linear infinite;
+}
+
+/* A gentle hover for the crane motif on completion / empty states. */
+@keyframes motif-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+.motif-float {
+  animation: motif-float 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

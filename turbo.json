@@ -1,11 +1,37 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
+  "globalEnv": [
+    "DATABASE_URL",
+    "NODE_ENV",
+    "PORT",
+    "BASE_URL",
+    "APP_SECRET",
+    "LOGGER_LEVEL",
+    "API_URL",
+    "NEXT_PUBLIC_API_URL",
+    "NEXT_PUBLIC_APP_URL",
+    "SKIP_ENV_VALIDATION",
+    "GOOGLE_OAUTH_CLIENT_ID",
+    "GOOGLE_OAUTH_CLIENT_SECRET",
+    "GOOGLE_OAUTH_REDIRECT_URI",
+    "IS_SERVER_BUILD",
+    "REDIS_URL",
+    "SENTRY_DSN",
+    "RESEND_API_KEY",
+    "EMAIL_FROM",
+    "PUBLIC_APP_URL",
+    "CORS_ORIGINS",
+    "REVALIDATE_TOKEN",
+    "DATABASE_POOL_MAX",
+    "DATABASE_POOL_IDLE_MS",
+    "DATABASE_POOL_TIMEOUT_MS"
+  ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "check-types"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]
@@ -13,11 +39,16 @@
     "check-types": {
       "dependsOn": ["^check-types"]
     },
+    "test": {
+      "dependsOn": ["^test"]
+    },
     "dev": {
       "cache": false,
       "persistent": true
     },
     "db:generate": {},
-    "db:migrate": {}
+    "db:migrate": { "cache": false },
+    "db:seed": { "cache": false },
+    "start": { "cache": false, "persistent": true }
   }
 }

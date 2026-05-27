@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # JS deps across the monorepo. Grouped so one PR covers each ecosystem in
+  # a week, instead of fragmenting attention across dozens of single-dep PRs.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+    open-pull-requests-limit: 5
+    groups:
+      types:
+        patterns: ["@types/*"]
+      tooling:
+        patterns: ["eslint*", "prettier", "vitest", "typescript", "tsx", "tsup", "turbo"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*", "tw-animate-css"]
+      next:
+        patterns: ["next", "react", "react-dom"]
+      drizzle:
+        patterns: ["drizzle-*", "pg", "@types/pg"]
+
+  # GitHub Actions itself. Updates the workflows alongside the deps.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
